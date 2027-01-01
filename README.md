@@ -1,9 +1,5 @@
 # Circuit
 
-![Circuit Logo](https://cbladeofficial.github.io/circuit/logo.png)
-
-[Home](https://cbladeofficial.github.io/circuit/) | [Documentation](https://cbladeofficial.github.io/circuit/docs.html) | [GitHub](https://github.com/cbladeOfficial/circuit)
-
 ## A circuit testing tool!
 
 It's an online circuit designing and testing application (a very basic one).  
@@ -14,7 +10,7 @@ circuits that you make!
 
 ## Some screenshots...
 
-[![screenshot 1](https://cbladeofficial.github.io/circuit/website_imgs/ss1.webp)](https://cbladeofficial.github.io/circuit/website_imgs/ss1.webp) [![screenshot 2](https://cbladeofficial.github.io/circuit/website_imgs/ss2.webp)](https://cbladeofficial.github.io/circuit/website_imgs/ss2.webp) [![screenshot 3](https://cbladeofficial.github.io/circuit/website_imgs/ss3.webp)](https://cbladeofficial.github.io/circuit/website_imgs/ss3.webp) [![screenshot 4](https://cbladeofficial.github.io/circuit/website_imgs/ss4.webp)](https://cbladeofficial.github.io/circuit/website_imgs/ss4.webp)
+[![screenshot 1](https://cbladeofficial.github.io/circuit/main/website_imgs/ss1.webp)](https://cbladeofficial.github.io/circuit/main/website_imgs/ss1.webp) [![screenshot 2](https://cbladeofficial.github.io/circuit/main/website_imgs/ss2.webp)](https://cbladeofficial.github.io/circuit/main/website_imgs/ss2.webp) [![screenshot 3](https://cbladeofficial.github.io/circuit/main/website_imgs/ss3.webp)](https://cbladeofficial.github.io/circuit/main/website_imgs/ss3.webp) [![screenshot 4](https://cbladeofficial.github.io/circuit/main/website_imgs/ss4.webp)](https://cbladeofficial.github.io/circuit/main/website_imgs/ss4.webp)
 
 ---
 
@@ -25,7 +21,7 @@ Just go to [the application page](https://cbladeofficial.github.io/circuit/) and
 Or you can test sample circuits that we have made (you can get them by clicking [here](https://github.com/cbladeOfficial/circuit/tree/main/sample))...  
 You can export the circuit files as .cir or .json and import them later on too.
 
-[Check the docs for more info](https://cbladeofficial.github.io/circuit/docs.html)
+[Check the docs for more info](https://cbladeofficial.github.io/circuit/main/docs.html)
 
 ---
 

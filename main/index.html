@@ -2,11 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Spectrum</title>
+    <title>Circuit</title>
     <link rel="stylesheet" href="index.css" />
     <script src="index.js"></script>
   </head>
-  <body bgcolor="#222222" text="#090D11" vlink="white" alink="white">
+  <body bgcolor="#222222" text="#090D11" vlink="blue" alink="blue">
     <div class="container">
       <div class="top-menu">
         <img
@@ -31,7 +31,7 @@
           circuits that you make!
         </p>
         <br /><br />
-        <hr size="1" color="white" style="width: 60%" />
+        <hr size="1" color="black" style="width: 60%" />
         <br />
         <span style="font-size: 28pt;">Some screenshots...</span><br>
         <p>
@@ -65,62 +65,23 @@
           /></a>
         </p>
         <br /><br />
-        <hr size="1" color="white" style="width: 60%" />
+        <hr size="1" color="black" style="width: 60%" />
         <br />
-        <span style="font-size: 28pt;">Installing and running it...</span>
+        <span style="font-size: 28pt;">Using this application...</span>
         <p class="" margin-top: 15px; font-size: 16pt; display: flex;width:60%;">
-          <br><span style="font-size: 20pt;">Windows (x64)</span><br>
-          <h3 style="margin-top: 10px;">Installer</h3>
-          <ul type="square" style="padding:15px;">
-            <li>Download Spectrum-win-x64-Setup.exe from the <a href="https://github.com/cbladeOfficial/spectrum/releases/tag/v1.0" style="text-decoration: underline;">GitHub Releases</a> page.</li>
-            <li>Run the setup executable and follow the wizard.</li>
-            <li>Launch Spectrum from the Start Menu or desktop shortcut!</li>
-          </ul>
-          <h3 style="margin-top: 10px;">Portable</h3>
-          <ul type="square" style="padding:15px;">
-            <li>Download Spectrum-win-x64.zip from the <a href="https://github.com/cbladeOfficial/spectrum/releases/tag/v1.0" style="text-decoration: underline;">GitHub Releases</a> page.</li>
-            <li>Extract the archive anywhere you like.</li>
-            <li>Run Spectrum.exe from the extracted folder.</li>
-          </ul>
+          <br>This is an online application, so you don't need to install anything!
+          <br>Just go to <a href="../index.html">the application page</a> and start designing your own circuits!<br>
+          Or you can test sample circuits that we have made (you can get them by clicking <a href="https://github.com/cbladeOfficial/circuit/tree/main/sample">here</a>)...
+          <br>You can export the circuit files as .cir or .json and import them later on too.
+          <br><br><a href="docs.html">Check the docs for more info</a>
         </p>
-        <p class="" margin-top: 15px; font-size: 16pt; display: flex;width:60%;">
-          <br><span style="font-size: 20pt;">Linux (x64)</span><br>
-          <h3 style="margin-top: 10px;">Prerequisites: libvlc library installed, so for that we need to have VLC installed.</h3>
-          <ul type="square" style="padding:15px;">
-            <li>First install VLC if not already done so.<br><br>
-            Ubuntu / Debian = sudo apt install vlc<br>
-            Fedora = sudo dnf install vlc<br>
-            Arch Linux = sudo pacman -S vlc</li><br>
-            <li>Download Spectrum-linux-x64.tar.gz, extract it, and run Spectrum<br><br>
-            tar -xzf Spectrum-linux-x64.tar.gz<br>
-            cd Spectrum-linux-x64<br>
-            chmod +x Spectrum<br>
-            ./Spectrum</li>
-          </ul>
-        </p>
-        <p class="" margin-top: 15px; font-size: 16pt; display: flex;width:60%;">
-          <br><span style="font-size: 20pt;">macOS</span><br>
-          <h3 style="margin-top: 10px;">You need to install VLC here too for the same reason as above in case not installed already.
-            <br>And from <a style="text-decoration: underline;" href="https://github.com/cbladeOfficial/spectrum/releases/tag/v1.0">GitHub Releases</a>, Pick Spectrum-osx-arm64.tar.gz for Apple Silicon (M1-M4) or Spectrum-osx-x64.tar.gz for Intel Macs.
-          </h3>
-          <ul type="square" style="padding:15px;">
-            <li>Install VLC into /Applications/VLC.app for the libVLC library</li>
-            <li>Extract the archive and run Spectrum from Terminal<br><br>
-            tar -xzf Spectrum-osx-arm64.tar.gz<br>
-            cd Spectrum-osx-arm64<br>
-            chmod +x Spectrum<br>
-            xattr -cr .<br>
-            ./Spectrum</li>
-          </ul>
-        </p>
-        Now to run the app and getting help with the features, you should check out the <a href="docs.html" style="text-decoration: underline;">documentation</a>.
         <br /><br />
-        <hr size="1" color="white" style="width: 60%" />
+        <hr size="1" color="black" style="width: 60%" />
         <br />
         <span style="font-size: 28pt;">Was AI used in making this project?</span>
         <p style="margin-top: 15px; font-size: 16pt; display: flex;width:60%;">
-          Yes, AI was used in the project. AI helped me to decide what would be a responsive media<br>
-          playback library for this application and helping me clean up the code to make it more presentable.
+          Yes, AI was used in the project. It was used to research about MNA and other algorithms and how components behave in certain voltage ranges to give an accurate result during testing!
+          <br><br>It also was useful for planning out the best approaches for creating components which linked up to the above mentioned processes and proper functioning of circuits.
         </p>
       </div>
     </div>

@@ -1,1 +1,441 @@
-docs
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Circuit</title>
+    <link rel="stylesheet" href="index.css" />
+    <script src="index.js"></script>
+    <style>
+      table {
+        border-collapse: collapse;
+        border-color: black;
+      }
+      th,
+      td {
+        padding: 10px 14px;
+      }
+    </style>
+  </head>
+  <body bgcolor="#222222" text="#090D11" vlink="blue" alink="blue">
+    <div class="container">
+      <div class="top-menu">
+        <img
+          src="../logo.png"
+          style="height: 28pt"
+          alt="Circuit Logo"
+          title="Circuit Logo"
+        />
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <a href="index.html">Home</a>&nbsp;&nbsp;&nbsp;
+        <a href="docs.html"><b>Documentation</b></a
+        >&nbsp;&nbsp;&nbsp;
+        <a href="https://github.com/cbladeOfficial/circuit">GitHub</a
+        >&nbsp;&nbsp;&nbsp;
+      </div>
+      <div class="main">
+        <br /><br /><br />
+        <span style="font-size: 28pt">Documentation</span>
+        <p style="margin-top: 15px; font-size: 16pt; width: 60%">
+          Basic guide on how everything works inside Circuit and how to fix
+          common issues if you run into them...
+          <br /><br />
+          Jump to section:
+          <a href="#building">Building Circuits</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+          <a href="#components">Components</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+          <a href="#simulation">Simulation &amp; Audio</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+          <a href="#notes">Notes &amp; Canvas</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+          <a href="#keys">Keyboard Shortcuts</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+          <a href="#files">Saving &amp; File Format</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+          <a href="#issues">Troubleshooting</a>
+        </p>
+
+        <br /><br />
+        <hr size="1" color="black" style="width: 60%" />
+        <br />
+
+        <span id="building" style="font-size: 28pt">Building Circuits</span>
+        <p style="margin-top: 10px; font-size: 16pt; width: 60%">
+          Everything runs in the browser on a 20px snap-to-grid SVG canvas so
+          you do not need to install anything
+        </p>
+        <table
+          border="1"
+          cellspacing="0"
+          style="margin-top: 15px; font-size: 14pt; width: 60%"
+        >
+          <tr>
+            <th align="left">Action</th>
+            <th align="left">How it works</th>
+          </tr>
+          <tr>
+            <td>Place a component</td>
+            <td>
+              Drag any component from the left palette and drop it onto the
+              canvas. Use the search box at the top of the palette to filter by
+              name or category.
+            </td>
+          </tr>
+          <tr>
+            <td>Draw a wire</td>
+            <td>
+              Click and drag from any blue pin circle to another pin or wire
+              endpoint. Wires automatically route at right angles.
+            </td>
+          </tr>
+          <tr>
+            <td>Edit properties</td>
+            <td>
+              Click a component to open it in the right Inspector panel and
+              change voltage, resistance, LED color, or switch state.
+            </td>
+          </tr>
+          <tr>
+            <td>Rotate or delete</td>
+            <td>
+              Select a component and press R to rotate 90 degrees, or press
+              Delete / Backspace (or use the toolbar buttons).
+            </td>
+          </tr>
+          <tr>
+            <td>Context menu</td>
+            <td>
+              Right-click a component, wire, or empty canvas to add a note,
+              rotate, or delete.
+            </td>
+          </tr>
+        </table>
+
+        <br /><br />
+        <hr size="1" color="black" style="width: 60%" />
+        <br />
+
+        <span id="components" style="font-size: 28pt">Components</span>
+        <p style="margin-top: 10px; font-size: 16pt; width: 60%">
+          Circuit includes standard DC sources, passive elements, outputs,
+          controls, semiconductors, transistors, and meters
+        </p>
+        <table
+          border="1"
+          cellspacing="0"
+          style="margin-top: 15px; font-size: 14pt; width: 60%"
+        >
+          <tr>
+            <th align="left">Category</th>
+            <th align="left">Available Components</th>
+          </tr>
+          <tr>
+            <td>Sources</td>
+            <td>
+              DC Battery, Coin Cell (3V), AA Cell (1.5V), DC Power Supply,
+              Ground (GND)
+            </td>
+          </tr>
+          <tr>
+            <td>Passive</td>
+            <td>
+              Resistor, Potentiometer, Thermistor (NTC), Photoresistor (LDR),
+              Fuse, Heating Element, Capacitor (DC open), Inductor (DC short)
+            </td>
+          </tr>
+          <tr>
+            <td>Output</td>
+            <td>
+              Light Bulb, DC Motor, Buzzer / Piezo (880 Hz), Speaker (440 Hz)
+            </td>
+          </tr>
+          <tr>
+            <td>Controls</td>
+            <td>
+              SPST Switch, Push Button (NO), Push Button (NC), Slide Switch
+            </td>
+          </tr>
+          <tr>
+            <td>Semiconductors</td>
+            <td>
+              Diode, Schottky Diode, Zener Diode, LED, High-Power LED
+            </td>
+          </tr>
+          <tr>
+            <td>Transistors</td>
+            <td>
+              NPN Transistor, PNP Transistor, N-Channel MOSFET, P-Channel MOSFET
+            </td>
+          </tr>
+          <tr>
+            <td>Meters</td>
+            <td>Ammeter (A), Voltmeter (V)</td>
+          </tr>
+        </table>
+
+        <br /><br />
+        <hr size="1" color="black" style="width: 60%" />
+        <br />
+
+        <span id="simulation" style="font-size: 28pt"
+          >Simulation &amp; Audio</span
+        >
+        <p style="margin-top: 10px; font-size: 16pt; width: 60%">
+          The DC solver uses Modified Nodal Analysis (MNA) with iterative
+          switching for diodes, LEDs, BJTs, and MOSFETs
+        </p>
+        <table
+          border="1"
+          cellspacing="0"
+          style="margin-top: 15px; font-size: 14pt; width: 60%"
+        >
+          <tr>
+            <th align="left">Feature</th>
+            <th align="left">How it works</th>
+          </tr>
+          <tr>
+            <td>Run / Stop</td>
+            <td>
+              Click Run (or press Ctrl+Enter) to solve the circuit live. Click
+              Stop to pause simulation and silence audio.
+            </td>
+          </tr>
+          <tr>
+            <td>Current flow arrows</td>
+            <td>
+              Toggle the flow checkbox to show or hide animated blue arrows
+              indicating conventional current direction along wires.
+            </td>
+          </tr>
+          <tr>
+            <td>Switches while running</td>
+            <td>
+              Click any switch or push button while the simulation is running to
+              toggle it. Double-click to toggle while stopped.
+            </td>
+          </tr>
+          <tr>
+            <td>Light &amp; LED glow</td>
+            <td>
+              Bulbs and LEDs glow when forward-biased with sufficient current.
+              LED color can be customized in the Inspector.
+            </td>
+          </tr>
+          <tr>
+            <td>Web Audio output</td>
+            <td>
+              Powered buzzers play an 880 Hz square wave and powered speakers
+              play a 440 Hz sine wave directly through your browser.
+            </td>
+          </tr>
+          <tr>
+            <td>Live readouts</td>
+            <td>
+              Select any component while running to view voltage drop, current,
+              power (mW), and ON/OFF state in the Inspector.
+            </td>
+          </tr>
+        </table>
+
+        <br /><br />
+        <hr size="1" color="black" style="width: 60%" />
+        <br />
+
+        <span id="notes" style="font-size: 28pt">Notes &amp; Canvas</span>
+        <p style="margin-top: 10px; font-size: 16pt; width: 60%">
+          The canvas has an infinite dot grid so you can zoom and pan freely
+          while keeping everything aligned
+        </p>
+        <table
+          border="1"
+          cellspacing="0"
+          style="margin-top: 15px; font-size: 14pt; width: 60%"
+        >
+          <tr>
+            <th align="left">Control</th>
+            <th align="left">How it works</th>
+          </tr>
+          <tr>
+            <td>Zoom</td>
+            <td>Scroll the mouse wheel to zoom between 0.4x and 3x.</td>
+          </tr>
+          <tr>
+            <td>Pan</td>
+            <td>Hold Space and drag, or drag with the middle mouse button.</td>
+          </tr>
+          <tr>
+            <td>Add a note</td>
+            <td>
+              Right-click any component, wire, or blank canvas space and choose
+              Add Note. Attached notes draw a dashed leader line automatically.
+            </td>
+          </tr>
+          <tr>
+            <td>Move &amp; edit notes</td>
+            <td>
+              Drag notes freely (no grid snap) and double-click to edit the
+              text. Press Esc or click outside to finish editing.
+            </td>
+          </tr>
+          <tr>
+            <td>Note colors</td>
+            <td>
+              Select a note to customize its background, text, border, and arrow
+              colors from the Inspector.
+            </td>
+          </tr>
+        </table>
+
+        <br /><br />
+        <hr size="1" color="black" style="width: 60%" />
+        <br />
+
+        <span id="keys" style="font-size: 28pt">Keyboard Shortcuts</span>
+        <p style="margin-top: 10px; font-size: 16pt; width: 60%">
+          These work whenever the canvas is focused except when you are typing
+          inside an input or note box
+        </p>
+        <table
+          border="1"
+          cellspacing="0"
+          style="margin-top: 15px; font-size: 14pt; width: 60%"
+        >
+          <tr>
+            <th align="left">Key</th>
+            <th align="left">Action</th>
+          </tr>
+          <tr>
+            <td>Ctrl + Enter</td>
+            <td>Run or stop the simulation</td>
+          </tr>
+          <tr>
+            <td>Ctrl + S</td>
+            <td>Save the current circuit as a .cir or .json file</td>
+          </tr>
+          <tr>
+            <td>Ctrl + O</td>
+            <td>Open a saved circuit file</td>
+          </tr>
+          <tr>
+            <td>Ctrl + Z / Ctrl + Y</td>
+            <td>Undo or redo the last change (up to 30 steps)</td>
+          </tr>
+          <tr>
+            <td>R</td>
+            <td>Rotate the selected component 90 degrees</td>
+          </tr>
+          <tr>
+            <td>Delete / Backspace</td>
+            <td>Delete the selected component, wire, or note</td>
+          </tr>
+          <tr>
+            <td>Space + Drag</td>
+            <td>Pan around the infinite canvas</td>
+          </tr>
+          <tr>
+            <td>Esc</td>
+            <td>Cancel wire preview or close the context menu</td>
+          </tr>
+        </table>
+
+        <br /><br />
+        <hr size="1" color="black" style="width: 60%" />
+        <br />
+
+        <span id="files" style="font-size: 28pt">Saving &amp; File Format</span>
+        <p style="margin-top: 10px; font-size: 16pt; width: 60%">
+          Circuits are saved as plain JSON inside .cir or .json files. Your work
+          is also auto-saved in localStorage so refreshing does not wipe it.
+          Sample circuits are available on
+          <a href="https://github.com/cbladeOfficial/circuit/tree/main/sample"
+            >GitHub</a
+          >.
+        </p>
+        <table
+          border="1"
+          cellspacing="0"
+          style="margin-top: 15px; font-size: 14pt; width: 60%"
+        >
+          <tr>
+            <th align="left">Field</th>
+            <th align="left">Description</th>
+          </tr>
+          <tr>
+            <td>components</td>
+            <td>
+              Array of placed components with id, type, x, y, rotation, and
+              props (voltage, resistance, closed, color, etc.).
+            </td>
+          </tr>
+          <tr>
+            <td>wires</td>
+            <td>Array of wire segments defined by x1, y1, x2, and y2.</td>
+          </tr>
+          <tr>
+            <td>notes</td>
+            <td>
+              Array of canvas or attached notes with text, position, targetId,
+              and color settings (bgColor, textColor, borderColor, arrowColor).
+            </td>
+          </tr>
+          <tr>
+            <td>nextId</td>
+            <td>Counter used to generate unique IDs for newly added items.</td>
+          </tr>
+        </table>
+
+        <br /><br />
+        <hr size="1" color="black" style="width: 60%" />
+        <br />
+
+        <span id="issues" style="font-size: 28pt">Troubleshooting</span>
+        <table
+          border="1"
+          cellspacing="0"
+          style="margin-top: 15px; font-size: 14pt; width: 60%"
+        >
+          <tr>
+            <th align="left">Problem</th>
+            <th align="left">What to try</th>
+          </tr>
+          <tr>
+            <td>Circuit could not be solved</td>
+            <td>
+              Check for a direct short circuit across a battery or DC supply
+              pins with no resistor or load in between.
+            </td>
+          </tr>
+          <tr>
+            <td>Buzzer or speaker makes no sound</td>
+            <td>
+              Make sure the circuit is running, the loop is closed, and your
+              browser tab is not muted. Click inside the page once if the
+              browser blocks Web Audio autoplay.
+            </td>
+          </tr>
+          <tr>
+            <td>Save/Open dialog shows generic labels</td>
+            <td>
+              Custom "Circuit File" and "JSON" filters use the File System
+              Access API, which works in Chromium browsers (Chrome, Edge, Brave)
+              over localhost or HTTPS. Other browsers fall back automatically.
+            </td>
+          </tr>
+          <tr>
+            <td>Old behavior after updating files</td>
+            <td>
+              Press Ctrl + Shift + R to hard-refresh and clear cached scripts or
+              stylesheets.
+            </td>
+          </tr>
+          <tr>
+            <td>Found another bug</td>
+            <td>
+              Report it on
+              <a href="https://github.com/cbladeOfficial/circuit/issues"
+                >GitHub Issues</a
+              >
+              with your browser and a copy of the .cir or .json file if possible.
+            </td>
+          </tr>
+        </table>
+
+        <br /><br />
+      </div>
+    </div>
+  </body>
+</html>

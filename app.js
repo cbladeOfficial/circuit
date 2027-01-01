@@ -30,7 +30,7 @@ let notesContainer = document.getElementById("notes-container");
 if (!notesContainer) {
   notesContainer = document.createElement("div");
   notesContainer.id = "notes-container";
-  notesContainer.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:visible;";
+  notesContainer.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:hidden;";
   canvasWrap.appendChild(notesContainer);
 }
 

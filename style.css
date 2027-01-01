@@ -228,3 +228,10 @@ button:disabled {
   padding: 0;
   margin: 0;
 }
+
+.canvas-wrap {
+  flex: 1;
+  background: #ffffff;
+  position: relative;
+  overflow: hidden;
+}

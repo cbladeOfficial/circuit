@@ -1,0 +1,21 @@
+{
+  "components": [
+    { "id": "c1", "type": "aa_cell", "x": 300, "y": 280, "rotation": 0, "props": { "voltage": 1.5 } },
+    { "id": "c2", "type": "slide_switch", "x": 220, "y": 160, "rotation": 0, "props": { "closed": true } },
+    { "id": "c3", "type": "bulb", "x": 380, "y": 160, "rotation": 0, "props": { "resistance": 50 } }
+  ],
+  "wires": [
+    { "id": "w1", "x1": 260, "y1": 280, "x2": 160, "y2": 280 },
+    { "id": "w2", "x1": 160, "y1": 280, "x2": 160, "y2": 160 },
+    { "id": "w3", "x1": 160, "y1": 160, "x2": 180, "y2": 160 },
+    { "id": "w4", "x1": 260, "y1": 160, "x2": 340, "y2": 160 },
+    { "id": "w5", "x1": 420, "y1": 160, "x2": 440, "y2": 160 },
+    { "id": "w6", "x1": 440, "y1": 160, "x2": 440, "y2": 280 },
+    { "id": "w7", "x1": 440, "y1": 280, "x2": 340, "y2": 280 }
+  ],
+  "notes": [
+    { "id": "n1", "targetType": "component", "targetId": "c2", "x": 160, "y": 80, "text": "Click while running to toggle power." },
+    { "id": "n2", "targetType": "component", "targetId": "c3", "x": 360, "y": 80, "text": "Bulb glows when loop is closed." }
+  ],
+  "nextId": 15
+}

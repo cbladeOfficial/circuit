@@ -1,0 +1,26 @@
+{
+  "components": [
+    { "id": "c1", "type": "battery", "x": 160, "y": 240, "rotation": 90, "props": { "voltage": 9 } },
+    { "id": "c2", "type": "switch", "x": 260, "y": 240, "rotation": 0, "props": { "closed": false } },
+    { "id": "c3", "type": "resistor", "x": 360, "y": 240, "rotation": 0, "props": { "resistance": 1000 } },
+    { "id": "c4", "type": "npn", "x": 440, "y": 240, "rotation": 0, "props": { "beta": 100 } },
+    { "id": "c5", "type": "motor", "x": 460, "y": 140, "rotation": 90, "props": { "resistance": 20 } },
+    { "id": "c6", "type": "ground", "x": 460, "y": 340, "rotation": 0, "props": {} }
+  ],
+  "wires": [
+    { "id": "w1", "x1": 160, "y1": 200, "x2": 160, "y2": 100 },
+    { "id": "w2", "x1": 160, "y1": 100, "x2": 460, "y2": 100 },
+    { "id": "w3", "x1": 160, "y1": 200, "x2": 220, "y2": 200 },
+    { "id": "w4", "x1": 220, "y1": 200, "x2": 220, "y2": 240 },
+    { "id": "w5", "x1": 300, "y1": 240, "x2": 320, "y2": 240 },
+    { "id": "w6", "x1": 460, "y1": 180, "x2": 460, "y2": 200 },
+    { "id": "w7", "x1": 460, "y1": 280, "x2": 460, "y2": 320 },
+    { "id": "w8", "x1": 460, "y1": 300, "x2": 160, "y2": 300 },
+    { "id": "w9", "x1": 160, "y1": 300, "x2": 160, "y2": 280 }
+  ],
+  "notes": [
+    { "id": "n1", "targetType": "component", "targetId": "c2", "x": 200, "y": 320, "text": "Toggle switch to turn NPN ON/OFF." },
+    { "id": "n2", "targetType": "component", "targetId": "c4", "x": 510, "y": 230, "text": "Small base current switches the motor." }
+  ],
+  "nextId": 24
+}

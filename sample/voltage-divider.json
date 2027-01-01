@@ -1,0 +1,24 @@
+{
+  "components": [
+    { "id": "c1", "type": "battery", "x": 180, "y": 220, "rotation": 90, "props": { "voltage": 9 } },
+    { "id": "c2", "type": "resistor", "x": 320, "y": 140, "rotation": 0, "props": { "resistance": 1000 } },
+    { "id": "c3", "type": "resistor", "x": 320, "y": 260, "rotation": 0, "props": { "resistance": 1000 } },
+    { "id": "c4", "type": "voltmeter", "x": 460, "y": 260, "rotation": 0, "props": {} },
+    { "id": "c5", "type": "ground", "x": 180, "y": 340, "rotation": 0, "props": {} }
+  ],
+  "wires": [
+    { "id": "w1", "x1": 180, "y1": 180, "x2": 180, "y2": 140 },
+    { "id": "w2", "x1": 180, "y1": 140, "x2": 280, "y2": 140 },
+    { "id": "w3", "x1": 360, "y1": 140, "x2": 360, "y2": 260 },
+    { "id": "w4", "x1": 280, "y1": 260, "x2": 180, "y2": 260 },
+    { "id": "w5", "x1": 360, "y1": 260, "x2": 420, "y2": 260 },
+    { "id": "w6", "x1": 500, "y1": 260, "x2": 500, "y2": 320 },
+    { "id": "w7", "x1": 500, "y1": 320, "x2": 180, "y2": 320 },
+    { "id": "w8", "x1": 180, "y1": 320, "x2": 180, "y2": 260 }
+  ],
+  "notes": [
+    { "id": "n1", "targetType": "component", "targetId": "c4", "x": 440, "y": 160, "text": "Equal resistors split 9V to 4.50V." },
+    { "id": "n2", "targetType": "canvas", "targetId": null, "x": 140, "y": 60, "text": "Voltage divider: change R1 or R2 to see Vout shift." }
+  ],
+  "nextId": 18
+}

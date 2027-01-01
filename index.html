@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Circuit</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="toolbar">
+      <span>Circuit</span>
+      <div class="toolbar-actions">
+        <button id="btn-run">Run</button>
+        <button id="btn-stop" disabled>Stop</button>
+        <button id="btn-save">Save</button>
+        <button id="btn-open">Open</button>
+        <input
+          type="file"
+          id="file-open"
+          accept=".cir,application/json"
+          style="display: none"
+        />
+        <button id="btn-clear">Clear</button>
+        <button id="btn-delete">Delete selected</button>
+        <button id="btn-rotate">Rotate</button>
+        <label class="toggle">
+          <input type="checkbox" id="chk-flow" checked />
+          Show current flow
+        </label>
+      </div>
+    </div>
+    <div class="workspace">
+      <div class="palette">
+        <div class="panel-title">Components</div>
+        <input
+          type="text"
+          id="palette-search"
+          placeholder="Search..."
+          autocomplete="off"
+        />
+        <div id="palette-list"></div>
+      </div>
+
+      <div class="canvas-wrap">
+        <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern
+              id="grid"
+              width="20"
+              height="20"
+              patternUnits="userSpaceOnUse"
+            >
+              <circle cx="1" cy="1" r="1" fill="#ccc" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid)" />
+          <g id="layer-wires"></g>
+          <g id="layer-dots"></g>
+          <g id="layer-components"></g>
+          <g id="layer-preview"></g>
+        </svg>
+      </div>
+
+      <div class="inspector">
+        <div class="panel-title">Properties</div>
+        <div id="inspector-body">
+          <div class="muted">Select a component or wire to edit.</div>
+        </div>
+      </div>
+    </div>
+
+    <script src="components.js"></script>
+    <script src="solver.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

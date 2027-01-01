@@ -1,5 +1,7 @@
 const GRID = 20;
 const SVG_NS = "http://www.w3.org/2000/svg";
+const STORAGE_KEY = "circuit_sim_autosave_v1";
+const MAX_HISTORY = 30;
 
 const canvas = document.getElementById("canvas");
 const canvasWrap = document.querySelector(".canvas-wrap");
@@ -51,6 +53,18 @@ let flowOffset = 0;
 let isRunning = false;
 let contextMenuEl = null;
 
+let viewX = 0;
+let viewY = 0;
+let viewZoom = 1;
+let isPanning = false;
+let isSpaceDown = false;
+let panStart = { x: 0, y: 0 };
+let panViewStart = { x: 0, y: 0 };
+
+let undoStack = [];
+let redoStack = [];
+let dragSnapshotTaken = false;
+
 let audioCtx = null;
 const activeTones = new Map();
 
@@ -67,9 +81,88 @@ function svgEl(tag, attrs = {}) {
 function getSvgPoint(e) {
   const rect = canvas.getBoundingClientRect();
   return {
-    x: e.clientX - rect.left,
-    y: e.clientY - rect.top,
+    x: (e.clientX - rect.left) / viewZoom + viewX,
+    y: (e.clientY - rect.top) / viewZoom + viewY,
   };
+}
+
+function applyViewBox() {
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(1, rect.width) / viewZoom;
+  const h = Math.max(1, rect.height) / viewZoom;
+  canvas.setAttribute("viewBox", `${viewX} ${viewY} ${w} ${h}`);
+}
+
+function getStateSnapshot() {
+  return JSON.stringify({ components, wires, notes, nextId });
+}
+
+function pushUndo() {
+  const snapStr = getStateSnapshot();
+  if (undoStack.length > 0 && undoStack[undoStack.length - 1] === snapStr) return;
+  undoStack.push(snapStr);
+  if (undoStack.length > MAX_HISTORY) {
+    undoStack.shift();
+  }
+  redoStack = [];
+}
+
+function restoreSnapshot(snapStr) {
+  try {
+    const parsed = JSON.parse(snapStr);
+    if (!Array.isArray(parsed.components) || !Array.isArray(parsed.wires)) return;
+    components = parsed.components;
+    wires = parsed.wires;
+    notes = Array.isArray(parsed.notes) ? parsed.notes : [];
+    nextId = Number(parsed.nextId) || components.length + wires.length + notes.length + 1;
+    selected = null;
+    editingNoteId = null;
+    wiringFrom = null;
+    draggingComp = null;
+    draggingNote = null;
+    layerPreview.innerHTML = "";
+    saveAutoState();
+    update(true);
+  } catch {
+    return;
+  }
+}
+
+function undo() {
+  if (undoStack.length === 0) return;
+  redoStack.push(getStateSnapshot());
+  const prev = undoStack.pop();
+  restoreSnapshot(prev);
+}
+
+function redo() {
+  if (redoStack.length === 0) return;
+  undoStack.push(getStateSnapshot());
+  const next = redoStack.pop();
+  restoreSnapshot(next);
+}
+
+function saveAutoState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, getStateSnapshot());
+  } catch {
+    return;
+  }
+}
+
+function loadAutoState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed.components) || !Array.isArray(parsed.wires)) return;
+    components = parsed.components;
+    wires = parsed.wires;
+    notes = Array.isArray(parsed.notes) ? parsed.notes : [];
+    nextId = Number(parsed.nextId) || components.length + wires.length + notes.length + 1;
+  } catch {
+    return;
+  }
 }
 
 function closeContextMenu() {
@@ -101,6 +194,7 @@ function showContextMenu(x, y, items) {
 }
 
 function addNote(targetType, targetId, x, y) {
+  pushUndo();
   const note = {
     id: `n${nextId++}`,
     targetType,
@@ -116,6 +210,7 @@ function addNote(targetType, targetId, x, y) {
   notes.push(note);
   selected = { kind: "note", id: note.id };
   editingNoteId = note.id;
+  saveAutoState();
   renderNotes();
   renderInspector();
 }
@@ -144,11 +239,16 @@ function renderNotes() {
     const borderColor = note.borderColor || "#d4b106";
     const arrowColor = note.arrowColor || "#b59600";
 
+    const screenX = (note.x - viewX) * viewZoom;
+    const screenY = (note.y - viewY) * viewZoom;
+
     const el = document.createElement("div");
     const isSel = selected && selected.kind === "note" && selected.id === note.id;
     el.className = `canvas-note${isSel ? " selected" : ""}`;
-    el.style.left = `${note.x}px`;
-    el.style.top = `${note.y}px`;
+    el.style.left = `${screenX}px`;
+    el.style.top = `${screenY}px`;
+    el.style.transformOrigin = "top left";
+    el.style.transform = `scale(${viewZoom})`;
     el.style.backgroundColor = bgColor;
     el.style.color = textColor;
     if (!isSel) {
@@ -163,12 +263,14 @@ function renderNotes() {
       ta.addEventListener("mousedown", (e) => e.stopPropagation());
       ta.addEventListener("input", () => {
         note.text = ta.value;
+        saveAutoState();
       });
       ta.addEventListener("blur", () => {
         if (!note.text.trim()) {
           notes = notes.filter((n) => n.id !== note.id);
         }
         editingNoteId = null;
+        saveAutoState();
         renderNotes();
       });
       ta.addEventListener("keydown", (e) => {
@@ -186,18 +288,20 @@ function renderNotes() {
     } else {
       el.textContent = note.text;
       el.addEventListener("mousedown", (e) => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || isSpaceDown) return;
         e.stopPropagation();
         closeContextMenu();
         selected = { kind: "note", id: note.id };
         const pt = getSvgPoint(e);
         draggingNote = note;
+        dragSnapshotTaken = false;
         noteDragOffset = { x: pt.x - note.x, y: pt.y - note.y };
         renderNotes();
         renderInspector();
       });
       el.addEventListener("dblclick", (e) => {
         e.stopPropagation();
+        pushUndo();
         editingNoteId = note.id;
         renderNotes();
       });
@@ -210,6 +314,7 @@ function renderNotes() {
           {
             label: "Edit Note",
             action: () => {
+              pushUndo();
               editingNoteId = note.id;
               renderNotes();
             },
@@ -217,8 +322,10 @@ function renderNotes() {
           {
             label: "Delete Note",
             action: () => {
+              pushUndo();
               notes = notes.filter((n) => n.id !== note.id);
               selected = null;
+              saveAutoState();
               renderNotes();
               renderInspector();
             },
@@ -360,6 +467,7 @@ canvasWrap.addEventListener("drop", (e) => {
   const def = COMPONENT_DEFS[type];
   if (!def) return;
 
+  pushUndo();
   const pt = getSvgPoint(e);
   const comp = {
     id: `c${nextId++}`,
@@ -374,18 +482,58 @@ canvasWrap.addEventListener("drop", (e) => {
   update();
 });
 
+canvas.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const beforeX = mx / viewZoom + viewX;
+    const beforeY = my / viewZoom + viewY;
+
+    const factor = e.deltaY < 0 ? 1.1 : 0.9;
+    viewZoom = Math.min(3, Math.max(0.4, viewZoom * factor));
+
+    viewX = beforeX - mx / viewZoom;
+    viewY = beforeY - my / viewZoom;
+    applyViewBox();
+    renderNotes();
+  },
+  { passive: false }
+);
+
 canvas.addEventListener("mousemove", (e) => {
+  if (isPanning) {
+    const dx = (e.clientX - panStart.x) / viewZoom;
+    const dy = (e.clientY - panStart.y) / viewZoom;
+    viewX = panViewStart.x - dx;
+    viewY = panViewStart.y - dy;
+    applyViewBox();
+    renderNotes();
+    return;
+  }
+
   const pt = getSvgPoint(e);
 
   if (draggingNote) {
-    draggingNote.x = Math.max(0, pt.x - noteDragOffset.x);
-    draggingNote.y = Math.max(0, pt.y - noteDragOffset.y);
+    if (!dragSnapshotTaken) {
+      pushUndo();
+      dragSnapshotTaken = true;
+    }
+    draggingNote.x = pt.x - noteDragOffset.x;
+    draggingNote.y = pt.y - noteDragOffset.y;
+    saveAutoState();
     renderNotes();
     return;
   }
 
   if (draggingComp) {
     if (Math.hypot(pt.x - dragStart.x, pt.y - dragStart.y) > 4) {
+      if (!dragSnapshotTaken) {
+        pushUndo();
+        dragSnapshotTaken = true;
+      }
       didDrag = true;
     }
     draggingComp.x = snap(pt.x - dragOffset.x);
@@ -412,16 +560,25 @@ canvas.addEventListener("mousemove", (e) => {
 });
 
 window.addEventListener("mouseup", (e) => {
+  if (isPanning) {
+    isPanning = false;
+    canvas.style.cursor = isSpaceDown ? "grab" : "default";
+    return;
+  }
+
   if (draggingNote) {
     draggingNote = null;
+    dragSnapshotTaken = false;
   }
 
   if (draggingComp) {
     if (!didDrag && isRunning && SWITCH_TYPES.has(draggingComp.type)) {
+      pushUndo();
       draggingComp.props.closed = !draggingComp.props.closed;
       update();
     }
     draggingComp = null;
+    dragSnapshotTaken = false;
     didDrag = false;
   }
 
@@ -430,6 +587,7 @@ window.addEventListener("mouseup", (e) => {
     const endX = snap(pt.x);
     const endY = snap(pt.y);
     if (endX !== wiringFrom.x || endY !== wiringFrom.y) {
+      pushUndo();
       if (endX !== wiringFrom.x && endY !== wiringFrom.y) {
         wires.push({
           id: `w${nextId++}`,
@@ -466,6 +624,15 @@ window.addEventListener("mousedown", () => {
 });
 
 canvas.addEventListener("mousedown", (e) => {
+  if (e.button === 1 || (e.button === 0 && isSpaceDown)) {
+    e.preventDefault();
+    isPanning = true;
+    panStart = { x: e.clientX, y: e.clientY };
+    panViewStart = { x: viewX, y: viewY };
+    canvas.style.cursor = "grabbing";
+    return;
+  }
+
   if (e.target === canvas || e.target.tagName === "rect") {
     selected = null;
     renderInspector();
@@ -509,7 +676,7 @@ function render() {
       style: "cursor:pointer",
     });
     line.addEventListener("mousedown", (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || isSpaceDown) return;
       e.stopPropagation();
       closeContextMenu();
       selected = { kind: "wire", id: wire.id };
@@ -546,7 +713,7 @@ function render() {
         style: "cursor:crosshair",
       });
       handle.addEventListener("mousedown", (e) => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || isSpaceDown) return;
         e.stopPropagation();
         wiringFrom = { x: hx, y: hy };
       });
@@ -631,7 +798,7 @@ function render() {
         style: "cursor:crosshair",
       });
       c.addEventListener("mousedown", (e) => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || isSpaceDown) return;
         e.stopPropagation();
         const wp = getPinWorldPos(comp, pin);
         wiringFrom = { x: wp.x, y: wp.y };
@@ -640,12 +807,13 @@ function render() {
     }
 
     g.addEventListener("mousedown", (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || isSpaceDown) return;
       e.stopPropagation();
       closeContextMenu();
       selected = { kind: "component", id: comp.id };
       const pt = getSvgPoint(e);
       draggingComp = comp;
+      dragSnapshotTaken = false;
       dragStart = { x: pt.x, y: pt.y };
       didDrag = false;
       dragOffset = { x: pt.x - comp.x, y: pt.y - comp.y };
@@ -656,6 +824,7 @@ function render() {
     g.addEventListener("dblclick", (e) => {
       e.stopPropagation();
       if (SWITCH_TYPES.has(comp.type) && !isRunning) {
+        pushUndo();
         comp.props.closed = !comp.props.closed;
         update();
       }
@@ -818,6 +987,7 @@ function renderInspector() {
     if (noteBg) {
       noteBg.addEventListener("input", () => {
         note.bgColor = noteBg.value;
+        saveAutoState();
         renderNotes();
       });
     }
@@ -826,6 +996,7 @@ function renderInspector() {
     if (noteText) {
       noteText.addEventListener("input", () => {
         note.textColor = noteText.value;
+        saveAutoState();
         renderNotes();
       });
     }
@@ -834,6 +1005,7 @@ function renderInspector() {
     if (noteBorder) {
       noteBorder.addEventListener("input", () => {
         note.borderColor = noteBorder.value;
+        saveAutoState();
         renderNotes();
       });
     }
@@ -842,6 +1014,7 @@ function renderInspector() {
     if (noteArrow) {
       noteArrow.addEventListener("input", () => {
         note.arrowColor = noteArrow.value;
+        saveAutoState();
         renderNotes();
       });
     }
@@ -887,6 +1060,7 @@ function renderInspector() {
 
   const propVal = document.getElementById("prop-val");
   if (propVal) {
+    propVal.addEventListener("focus", () => pushUndo());
     propVal.addEventListener("input", () => {
       const val = propVal.value === "" ? 0 : Number(propVal.value);
       comp.props[def.propKey] = Number.isNaN(val) ? 0 : val;
@@ -894,6 +1068,7 @@ function renderInspector() {
         lastResult = solveCircuit(components, wires);
         syncAudio();
       }
+      saveAutoState();
       render();
       updateInspectorStats();
     });
@@ -903,6 +1078,7 @@ function renderInspector() {
   if (propColor) {
     propColor.addEventListener("input", () => {
       comp.props.color = propColor.value;
+      saveAutoState();
       render();
     });
   }
@@ -910,15 +1086,19 @@ function renderInspector() {
   const propClosed = document.getElementById("prop-closed");
   if (propClosed) {
     propClosed.addEventListener("change", () => {
+      pushUndo();
       comp.props.closed = propClosed.checked;
       update();
     });
   }
 }
 
-function update() {
+function update(skipAutoSave = false) {
   if (isRunning) {
     lastResult = solveCircuit(components, wires);
+  }
+  if (!skipAutoSave) {
+    saveAutoState();
   }
   syncAudio();
   render();
@@ -930,7 +1110,7 @@ function startSim() {
   btnRun.disabled = true;
   btnRun.textContent = "Running";
   btnStop.disabled = false;
-  update();
+  update(true);
 }
 
 function stopSim() {
@@ -988,6 +1168,7 @@ function loadCircuitText(text) {
     const parsed = JSON.parse(text);
     if (!Array.isArray(parsed.components) || !Array.isArray(parsed.wires)) return;
     stopSim();
+    pushUndo();
     components = parsed.components;
     wires = parsed.wires;
     notes = Array.isArray(parsed.notes) ? parsed.notes : [];
@@ -998,7 +1179,12 @@ function loadCircuitText(text) {
     draggingNote = null;
     editingNoteId = null;
     didDrag = false;
+    viewX = 0;
+    viewY = 0;
+    viewZoom = 1;
+    applyViewBox();
     layerPreview.innerHTML = "";
+    saveAutoState();
     render();
     renderInspector();
   } catch {
@@ -1035,6 +1221,7 @@ async function openCircuit() {
 
 function deleteSelected() {
   if (!selected) return;
+  pushUndo();
   if (selected.kind === "component") {
     components = components.filter((c) => c.id !== selected.id);
     notes = notes.filter((n) => !(n.targetType === "component" && n.targetId === selected.id));
@@ -1052,12 +1239,16 @@ function rotateSelected() {
   if (!selected || selected.kind !== "component") return;
   const comp = components.find((c) => c.id === selected.id);
   if (comp) {
+    pushUndo();
     comp.rotation = (comp.rotation + 90) % 360;
     update();
   }
 }
 
 function clearAll() {
+  if (components.length > 0 || wires.length > 0 || notes.length > 0) {
+    pushUndo();
+  }
   stopSim();
   components = [];
   wires = [];
@@ -1068,12 +1259,17 @@ function clearAll() {
   draggingNote = null;
   editingNoteId = null;
   didDrag = false;
+  viewX = 0;
+  viewY = 0;
+  viewZoom = 1;
+  applyViewBox();
   layerWires.innerHTML = "";
   layerDots.innerHTML = "";
   layerComponents.innerHTML = "";
   layerPreview.innerHTML = "";
   layerNoteLines.innerHTML = "";
   notesContainer.innerHTML = "";
+  saveAutoState();
   renderInspector();
 }
 
@@ -1094,10 +1290,69 @@ document.getElementById("btn-delete").addEventListener("click", deleteSelected);
 document.getElementById("btn-rotate").addEventListener("click", rotateSelected);
 chkFlow.addEventListener("change", renderDots);
 
+window.addEventListener("resize", () => {
+  applyViewBox();
+  renderNotes();
+});
+
 window.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") {
+    e.preventDefault();
+    isSpaceDown = true;
+    if (!isPanning) canvas.style.cursor = "grab";
+    return;
+  }
+
+  if (e.key === "Escape") {
+    wiringFrom = null;
+    layerPreview.innerHTML = "";
+    closeContextMenu();
+    return;
+  }
+
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    saveCircuit();
+    return;
+  }
+
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "o") {
+    e.preventDefault();
+    openCircuit();
+    return;
+  }
+
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault();
+    if (isRunning) stopSim();
+    else startSim();
+    return;
+  }
+
   if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+    e.preventDefault();
+    if (e.shiftKey) redo();
+    else undo();
+    return;
+  }
+
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+    e.preventDefault();
+    redo();
+    return;
+  }
+
   if (e.key === "r" || e.key === "R") rotateSelected();
   if (e.key === "Delete" || e.key === "Backspace") deleteSelected();
+});
+
+window.addEventListener("keyup", (e) => {
+  if (e.code === "Space") {
+    isSpaceDown = false;
+    if (!isPanning) canvas.style.cursor = "default";
+  }
 });
 
 function animate() {
@@ -1110,5 +1365,9 @@ function animate() {
 
 btnRun.disabled = false;
 btnStop.disabled = true;
+applyViewBox();
+loadAutoState();
 buildPalette();
+render();
+renderInspector();
 animate();

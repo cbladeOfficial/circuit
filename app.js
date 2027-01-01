@@ -91,6 +91,14 @@ function applyViewBox() {
   const w = Math.max(1, rect.width) / viewZoom;
   const h = Math.max(1, rect.height) / viewZoom;
   canvas.setAttribute("viewBox", `${viewX} ${viewY} ${w} ${h}`);
+
+  const bgRect = canvas.querySelector('rect[fill^="url("]');
+  if (bgRect) {
+    bgRect.setAttribute("x", viewX);
+    bgRect.setAttribute("y", viewY);
+    bgRect.setAttribute("width", w);
+    bgRect.setAttribute("height", h);
+  }
 }
 
 function getStateSnapshot() {
